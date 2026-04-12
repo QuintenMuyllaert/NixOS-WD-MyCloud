@@ -91,5 +91,6 @@ pkgs.mkShell {
       echo "WARNING: ${crossPrefix}gcc not found in PATH"
     fi
     echo 'Use: make ARCH=arm64 CROSS_COMPILE=aarch64-unknown-linux-gnu- -j"$(nproc)" Image to compile'
+    echo 'Use: make -j"$(nproc)" M=drivers/net/ethernet/realtek modules to compile the r8196soc ethernet driver kernel module'
   '';
 }

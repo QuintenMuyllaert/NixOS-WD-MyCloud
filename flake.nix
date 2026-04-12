@@ -21,6 +21,7 @@
     devShells.aarch64-linux.default = import ./shell.nix { pkgs = mkPkgs "aarch64-linux"; };
     shellHook = ''
       Use: make ARCH=arm64 CROSS_COMPILE=aarch64-unknown-linux-gnu- -j"$(nproc)" Image to build the kernel.
+      Use: make -j"$(nproc)" M=drivers/net/ethernet/realtek modules' to build the r8169soc kernel module
     '';
   };
 }

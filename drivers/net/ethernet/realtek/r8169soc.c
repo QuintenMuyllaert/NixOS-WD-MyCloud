@@ -1086,7 +1086,7 @@ static bool rtl_udelay_loop_wait_high(struct rtl8169_private *tp, const struct r
 static bool rtl_udelay_loop_wait_low(struct rtl8169_private *tp, const struct rtl_cond *c, unsigned int d, int n)
 {
 	printk(KERN_DEBUG "rtl8169soc - rtl_udelay_loop_wait_low entered with delay %d us and loop count %d\n", d, n);
-	returncode = rtl_loop_wait(tp, c, rtl_udelay, d, n, false);
+	bool returncode = rtl_loop_wait(tp, c, rtl_udelay, d, n, false);
 	printk(KERN_DEBUG "rtl8169soc - rtl_udelay_loop_wait_low completed with return code %d\n", returncode);
 	return returncode;
 }
@@ -1100,7 +1100,7 @@ static bool rtl_msleep_loop_wait_low(struct rtl8169_private *tp, const struct rt
 {
 	printk(KERN_DEBUG "rtl8169soc - rtl_msleep_loop_wait_low entered with delay %d ms and loop count %d\n", d, n);
 
-	returncode = rtl_loop_wait(tp, c, msleep, d, n, false);
+	bool returncode = rtl_loop_wait(tp, c, msleep, d, n, false);
 
 	printk(KERN_DEBUG "rtl8169soc - rtl_msleep_loop_wait_low completed with return code %d\n", returncode);
 	return returncode;
@@ -1193,15 +1193,9 @@ static u16 rtl8168_get_ocp_reg(struct rtl8169_private *tp)
 
 DECLARE_RTL_COND(rtl_ocp_read_cond)
 {
-	printk(KERN_DEBUG "rtl8169soc - rtl_ocp_read_cond_check entered\n");
-
 	u16 reg;
-
 	reg = rtl8168_get_ocp_reg(tp);
-
-	returncode = ocp_read(tp, 0x0f, reg) & 0x00000800;
-	printk(KERN_DEBUG "rtl8169soc - OCP read condition check for reg %#x returned %d\n", reg, returncode);
-	return returncode;
+	return ocp_read(tp, 0x0f, reg) & 0x00000800;;
 }
 
 static void rtl8168_driver_start(struct rtl8169_private *tp)
@@ -1334,7 +1328,7 @@ void r8169soc_ocp_reg_write(struct rtl8169_private *tp, unsigned int reg_addr, u
 	wdata = (0x1 << 31) | (((reg_addr & 0xffff) >> 1) << 16) | (value & 0xffff);
 	RTL_W32(OCPDR, wdata);
 
-	print(KERN_DEBUG "rtl8169soc - r8169soc_ocp_reg_write completed for reg_addr %#x\n", reg_addr);
+	printk(KERN_DEBUG "rtl8169soc - r8169soc_ocp_reg_write completed for reg_addr %#x\n", reg_addr);
 }
 
 unsigned int r8169soc_ocp_reg_read(struct rtl8169_private *tp, unsigned int reg_addr)
@@ -1879,8 +1873,8 @@ static unsigned int rtl8169_tbi_reset_pending(struct rtl8169_private *tp)
 	void __iomem *ioaddr = tp->mmio_addr;
 	unsigned int returncode = RTL_R32(TBICSR) & TBIReset;
 
-	printk(KERN_DEBUG "rtl8169soc - rtl8169_tbi_reset_pending completed\n");
-	return 
+	printk(KERN_DEBUG "rtl8169soc - rtl8169_tbi_reset_pending completed with %u\n", returncode);
+	return returncode;
 }
 
 static unsigned int rtl8169_xmii_reset_pending(struct rtl8169_private *tp)
@@ -1894,7 +1888,7 @@ static unsigned int rtl8169_tbi_link_ok(void __iomem *ioaddr)
 
 	unsigned int returncode = RTL_R32(TBICSR) & TBILinkOk;
 
-	printk(KERN_DEBUG "rtl8169soc - rtl8169_tbi_link_ok completed\n")
+	printk(KERN_DEBUG "rtl8169soc - rtl8169_tbi_link_ok completed\n");
 	return returncode;
 }
 
@@ -1904,7 +1898,7 @@ static unsigned int rtl8169_xmii_link_ok(void __iomem *ioaddr)
 
 	unsigned int returncode = RTL_R8(PHYstatus) & LinkStatus;
 
-	printk(KERN_DEBUG "rtl8169soc - rtl8169_xmii_link_ok completed\n")
+	printk(KERN_DEBUG "rtl8169soc - rtl8169_xmii_link_ok completed\n");
 	return returncode;
 }
 
@@ -5530,7 +5524,7 @@ static void rtl_pll_power_up(struct rtl8169_private *tp)
 
 static void rtl_init_pll_power_ops(struct rtl8169_private *tp)
 {
-	prink(KERN_DEBUG "r8169soc - rtl_init_pll_power_ops entered\n");
+	printk(KERN_DEBUG "r8169soc - rtl_init_pll_power_ops entered\n");
 
 	struct pll_power_ops *ops = &tp->pll_power_ops;
 
@@ -5583,7 +5577,7 @@ static void rtl_init_pll_power_ops(struct rtl8169_private *tp)
 		break;
 	}
 
-	prink(KERN_DEBUG "r8169soc - rtl_init_pll_power_ops completed\n");
+	printk(KERN_DEBUG "r8169soc - rtl_init_pll_power_ops completed\n");
 }
 
 static void rtl_init_rxcfg(struct rtl8169_private *tp)
@@ -5636,7 +5630,7 @@ static void rtl_init_rxcfg(struct rtl8169_private *tp)
 
 static void rtl8169_init_ring_indexes(struct rtl8169_private *tp)
 {
-	prink(KERN_DEBUG "r8169soc - rtl8169_init_ring_indexes entered\n");
+	printk(KERN_DEBUG "r8169soc - rtl8169_init_ring_indexes entered\n");
 
 	tp->dirty_tx = tp->cur_tx = tp->cur_rx = 0;
 
@@ -5739,20 +5733,20 @@ static void r8168e_hw_jumbo_disable(struct rtl8169_private *tp)
 
 static void r8168b_0_hw_jumbo_enable(struct rtl8169_private *tp)
 {
-	prink((KERN_DEBUG "r8169soc - r8168b_0_hw_jumbo_disable entered\n");
-	prink((KERN_DEBUG "r8169soc - r8168b_0_hw_jumbo_enable does nothing\n");
+	printk(KERN_DEBUG "r8169soc - r8168b_0_hw_jumbo_disable entered\n");
+	printk(KERN_DEBUG "r8169soc - r8168b_0_hw_jumbo_enable does nothing\n");
 //	rtl_tx_performance_tweak(tp->pdev,
 //		(0x2 << MAX_READ_REQUEST_SHIFT) | PCI_EXP_DEVCTL_NOSNOOP_EN);
-	prink((KERN_DEBUG "r8169soc - r8168b_0_hw_jumbo_enable completed\n");
+	printk(KERN_DEBUG "r8169soc - r8168b_0_hw_jumbo_enable completed\n");
 }
 
 static void r8168b_0_hw_jumbo_disable(struct rtl8169_private *tp)
 {
-	prink((KERN_DEBUG "r8169soc - r8168b_0_hw_jumbo_disable entered\n");
-	prink((KERN_DEBUG "r8169soc - r8168b_0_hw_jumbo_disable does nothing\n");
+	printk(KERN_DEBUG "r8169soc - r8168b_0_hw_jumbo_disable entered\n");
+	printk(KERN_DEBUG "r8169soc - r8168b_0_hw_jumbo_disable does nothing\n");
 //	rtl_tx_performance_tweak(tp->pdev,
 //		(0x5 << MAX_READ_REQUEST_SHIFT) | PCI_EXP_DEVCTL_NOSNOOP_EN);
-	prink((KERN_DEBUG "r8169soc - r8168b_0_hw_jumbo_disable completed\n");
+	printk(KERN_DEBUG "r8169soc - r8168b_0_hw_jumbo_disable completed\n");
 }
 
 static void r8168b_1_hw_jumbo_enable(struct rtl8169_private *tp)
@@ -6222,7 +6216,7 @@ static void rtl_csi_access_enable_1(struct rtl8169_private *tp)
 
 	rtl_csi_access_enable(tp, 0x17000000);
 
-	printk()(KERN_DEBUG "r8169soc - rtl_csi_access_enable_1 completed\n");
+	printk(KERN_DEBUG "r8169soc - rtl_csi_access_enable_1 completed\n");
 }
 
 static void rtl_csi_access_enable_2(struct rtl8169_private *tp)
@@ -6353,7 +6347,7 @@ static void rtl_ephy_init(struct rtl8169_private *tp, const struct ephy_info *e,
 static void rtl_disable_clock_request(struct platform_device *pdev)
 {
 	printk(KERN_DEBUG "r8169soc - rtl_disable_clock_request entered\n");
-	printk(KERNEL_DEBUG "r8169soc - rtl_disable_clock_request does nothing...\n");
+	printk(KERN_DEBUG "r8169soc - rtl_disable_clock_request does nothing...\n");
 	printk(KERN_DEBUG "r8169soc - rtl_disable_clock_request completed\n");
 //	pcie_capability_clear_word(pdev, PCI_EXP_LNKCTL,
 //				   PCI_EXP_LNKCTL_CLKREQ_EN);
@@ -6362,7 +6356,7 @@ static void rtl_disable_clock_request(struct platform_device *pdev)
 static void rtl_enable_clock_request(struct platform_device *pdev)
 {
 	printk(KERN_DEBUG "r8169soc - rtl_enable_clock_request entered\n");
-	printk(KERNEL_DEBUG "r8169soc - rtl_enable_clock_request does nothing...\n");
+	printk(KERN_DEBUG "r8169soc - rtl_enable_clock_request does nothing...\n");
 	printk(KERN_DEBUG "r8169soc - rtl_enable_clock_request completed\n");
 //	pcie_capability_set_word(pdev, PCI_EXP_LNKCTL,
 //				 PCI_EXP_LNKCTL_CLKREQ_EN);
