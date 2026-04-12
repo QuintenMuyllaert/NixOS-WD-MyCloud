@@ -1,0 +1,1026 @@
+/dts-v1/;
+
+/memreserve/	0x0000000000000000 0x000000000001f000;
+/memreserve/	0x000000000001f000 0x00000000000e1000;
+/memreserve/	0x0000000001b00000 0x00000000004be000;
+
+#include <dt-bindings/clock/realtek,rtd1295.h>
+/*#include <dt-bindings/clock/realtek,clock-rtd129x.h>*/
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/reset/realtek,rtd1295.h>
+
+/ {
+	interrupt-parent = <0x01>;
+	#address-cells = <0x01>;
+	#size-cells = <0x01>;
+	compatible = "sinovoip,bpi-w2", "realtek,rtd1296";
+	model = "Banana Pi BPI-W2";
+
+	reserved-memory {
+		#address-cells = <0x01>;
+		#size-cells = <0x01>;
+		ranges;
+
+		rpc@1f000 {
+			reg = <0x1f000 0x1000>;
+			phandle = <0x1b>;
+		};
+
+		rpc@1ffe000 {
+			reg = <0x1ffe000 0x4000>;
+			phandle = <0x1c>;
+		};
+
+		tee@10100000 {
+			reg = <0x10100000 0xf00000>;
+			no-map;
+		};
+	};
+
+	arm-pmu {
+		compatible = "arm,cortex-a53-pmu";
+		interrupts = <0x00 0x30 0x04>;
+		interrupt-affinity = <0x02 0x03 0x04 0x05>;
+	};
+
+	osc {
+		compatible = "fixed-clock";
+		clock-frequency = <0x19bfcc0>;
+		#clock-cells = <0x00>;
+		clock-output-names = "osc27M";
+		phandle = <0x07>;
+	};
+
+	gpio-regulator {
+		compatible = "regulator-gpio";
+		regulator-type = "voltage";
+		regulator-name = "gpio-regulator";
+		regulator-min-microvolt = <0xcf850>;
+		regulator-max-microvolt = <0x100590>;
+		regulator-boot-on;
+		regulator-always-on;
+		gpios = <0x06 0x10 0x00 0x06 0x11 0x00>;
+		gpios-states = <0x00 0x01>;
+		enable-active-high;
+		states = <0xcf850 0x00 0xe7ef0 0x02 0x100590 0x03>;
+	};
+
+	soc {
+		compatible = "simple-bus";
+		#address-cells = <0x01>;
+		#size-cells = <0x01>;
+		ranges = <0x00 0x00 0x1f000 0x30000 0x30000 0x20000 0x80000000 0x80000000 0x80000000>;
+
+		bus@98000000 {
+			compatible = "simple-bus";
+			reg = <0x98000000 0x200000>;
+			#address-cells = <0x01>;
+			#size-cells = <0x01>;
+			ranges = <0x00 0x98000000 0x200000 0xc0000000 0xc0000000 0x2000000 0x10030000 0x30000 0x20000>;
+
+			syscon@0 {
+				compatible = "realtek,rtd1295-crt", "syscon", "simple-mfd";
+				reg = <0x00 0x1800>;
+				reg-io-width = <0x04>;
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+				ranges = <0x00 0x00 0x1800>;
+				phandle = <0x0f>;
+
+				clock-controller@0 {
+					compatible = "realtek,rtd1295-clk";
+					reg = <0x00 0x1000>;
+					clocks = <0x07>;
+					#clock-cells = <0x01>;
+					phandle = <0x18>;
+				};
+
+				powerctrl@0 {
+					compatible = "realtek,rtd1295-powerctrl";
+					reg = <0x00 0x1000>;
+					#power-domain-cells = <0x01>;
+				};
+
+				reset-controller@0 {
+					compatible = "snps,dw-low-reset";
+					reg = <0x00 0x04>;
+					#reset-cells = <0x01>;
+					phandle = <0x2e>;
+				};
+
+				reset-controller@4 {
+					compatible = "snps,dw-low-reset";
+					reg = <0x04 0x04>;
+					#reset-cells = <0x01>;
+					phandle = <0x17>;
+				};
+
+				reset-controller@8 {
+					compatible = "snps,dw-low-reset";
+					reg = <0x08 0x04>;
+					#reset-cells = <0x01>;
+				};
+
+				reset-controller@50 {
+					compatible = "snps,dw-low-reset";
+					reg = <0x50 0x04>;
+					#reset-cells = <0x01>;
+					phandle = <0x2a>;
+				};
+			};
+
+			syscon@7000 {
+				compatible = "syscon", "simple-mfd";
+				reg = <0x7000 0x1000>;
+				reg-io-width = <0x04>;
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+				ranges = <0x00 0x7000 0x1000>;
+				phandle = <0x1d>;
+
+				iso_clkc: clock-controller@0 {
+					compatible = "realtek,rtd1295-iso-clk";
+					reg = <0x00 0x100>;
+					clocks = <0x07>;
+					#clock-cells = <0x01>;
+					phandle = <0x0b>;
+				};
+
+				iso_irq_mux: interrupt-controller@0 {
+					compatible = "realtek,rtd1295-iso-irq-mux";
+					reg = <0x00 0x100>;
+					interrupts = <0x00 0x29 0x04>;
+					interrupt-controller;
+					#interrupt-cells = <0x01>;
+					phandle = <0x09>;
+				};
+
+				iso_reset: reset-controller@88 {
+					compatible = "snps,dw-low-reset";
+					reg = <0x88 0x04>;
+					#reset-cells = <0x01>;
+					phandle = <0x0c>;
+				};
+
+				pwm: pwm@d0 {
+					compatible = "realtek,rtd1295-pwm";
+					reg = <0xd0 0x0c>;
+					status = "okay";
+				};
+
+				iso_gpio: gpio@100 {
+					compatible = "realtek,rtd1295-iso-gpio";
+					reg = <0x100 0x100>;
+					gpio-controller;
+					gpio-ranges = <0x08 0x00 0x00 0x23>;
+					#gpio-cells = <0x02>;
+					interrupt-parent = <0x09>;
+					interrupts = <0x13 0x14>;
+					interrupt-controller;
+					#interrupt-cells = <0x01>;
+					phandle = <0x06>;
+				};
+
+				iso_pinctrl: pinctrl@300 {
+					compatible = "realtek,rtd1295-iso-pinctrl";
+					reg = <0x300 0x24>;
+					phandle = <0x08>;
+
+					etn_led_pins: etn-led-pins {
+						function = "etn_led";
+						groups = "etn_led_link", "etn_led_rxtx";
+					};
+
+					i2c0_pins: i2c0-pins {
+						function = "i2c0";
+						groups = "i2c0";
+						phandle = <0x0e>;
+					};
+
+					i2c1_pins: i2c1-pins {
+						function = "i2c1";
+						groups = "i2c1";
+						phandle = <0x0d>;
+					};
+
+					i2c6_pins: i2c5-pins {
+						function = "i2c6";
+						groups = "i2c6";
+					};
+
+					uart0_pins: uart0-pins {
+						function = "uart0";
+						groups = "uart0";
+						phandle = <0x0a>;
+					};
+
+					uart1_pins: uart1-pins {
+						function = "uart1";
+						groups = "uart1";
+						phandle = <0x23>;
+					};
+
+					uart2_0_pins: uart2-0-pins {
+						function = "uart2_0";
+						groups = "uart2_0";
+					};
+
+					uart2_1_pins: uart2-1-pins {
+						function = "uart2_1";
+						groups = "uart2_1";
+					};
+				};
+
+				irda: irda@400 {
+					compatible = "realtek,rtd1295-irda";
+					reg = <0x400 0x100>;
+					interrupt-parent = <0x09>;
+					interrupts = <0x05>;
+					status = "okay";
+				};
+
+				wdt: watchdog@680 {
+					compatible = "realtek,rtd1295-watchdog";
+					reg = <0x680 0x100>;
+					clocks = <0x07>;
+				};
+
+				uart0: serial@800 {
+					compatible = "snps,dw-apb-uart";
+					reg = <0x800 0x400>;
+					reg-shift = <0x02>;
+					reg-io-width = <0x04>;
+					pinctrl-names = "default";
+					pinctrl-0 = <0x0a>;
+					clocks = <0x0b 0x08>;
+					resets = <0x0c 0x08>;
+					interrupt-parent = <0x09>;
+					interrupts = <0x02>;
+					status = "okay";
+				};
+
+				i2c_1: i2c@c00 {
+					compatible = "snps,designware-i2c";
+					reg = <0xc00 0x100>;
+					pinctrl-names = "default";
+					pinctrl-0 = <0x0d>;
+					clocks = <0x0b 0x0a>;
+					resets = <0x0c 0x0c>;
+					interrupt-parent = <0x09>;
+					interrupts = <0x0b>;
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					status = "okay";
+					clock-frequency = <0x61a80>;
+				};
+
+				i2c_0: i2c@d00 {
+					compatible = "snps,designware-i2c";
+					reg = <0xd00 0x100>;
+					pinctrl-names = "default";
+					pinctrl-0 = <0x0e>;
+					clocks = <0x0b 0x09>;
+					resets = <0x0c 0x0b>;
+					interrupt-parent = <0x09>;
+					interrupts = <0x08>;
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					status = "okay";
+					clock-frequency = <0x61a80>;
+				};
+			};
+
+			md@b000 {
+				compatible = "realtek,rtd1295-md";
+				reg = <0xb000 0x1000>;
+				interrupts = <0x00 0x26 0x04>;
+			};
+
+			se@c000 {
+				compatible = "realtek,rtd1295-se";
+				reg = <0xc000 0x1000>;
+				interrupts = <0x00 0x14 0x04>;
+			};
+
+			mmc@10400 {
+				compatible = "realtek,rtd1295-sdmmc";
+				reg = <0x10400 0x200>;
+				crt-syscon = <0x0f>;
+				sb2-syscon = <0x10>;
+				pinctrl-names = "default", "card";
+				pinctrl-0 = <0x11 0x12 0x13 0x14 0x15>;
+				pinctrl-1 = <0x11 0x16 0x13 0x14 0x15>;
+				interrupts = <0x00 0x2c 0x04>;
+				resets = <0x17 0x0a>;
+				clocks = <0x18 0x29 0x18 0x2f>;
+				clock-names = "clk_en_cr", "clk_en_sd_ip";
+				cap-mmc-highspeed;
+				cap-sd-highspeed;
+				cap-mmc-hw-reset;
+				no-sdio;
+				sd-uhs-sdr12;
+				sd-uhs-sdr25;
+				sd-uhs-sdr50;
+				sd-uhs-sdr104;
+				status = "okay";
+				gpios = <0x19 0x63 0x00>;
+				bus-width = <0x04>;
+			};
+
+			sdio@10c00 {
+				compatible = "realtek,rtd1295-sdio";
+				reg = <0x10c00 0x100 0x10a00 0x100>;
+				crt-syscon = <0x0f>;
+				pinctrl-names = "default";
+				pinctrl-0 = <0x1a>;
+				interrupts = <0x00 0x2d 0x04>;
+				resets = <0x17 0x0c>;
+				clocks = <0x18 0x2e 0x18 0x2a>;
+				clock-names = "clk_en_sdio", "clk_en_sdio_ip";
+				cap-mmc-highspeed;
+				cap-sd-highspeed;
+				cap-sdio-irq;
+				no-mmc;
+				no-sd;
+				sd-uhs-sdr12;
+				sd-uhs-sdr25;
+				sd-uhs-sdr50;
+				sd-uhs-sdr104;
+				status = "disabled";
+			};
+
+			mmc@12000 {
+				compatible = "realtek,rtd1295-emmc";
+				reg = <0x12000 0xa00 0x00 0x600 0x1a000 0x80 0x1b000 0x150>;
+				interrupts = <0x00 0x2a 0x04>;
+				speed-step = <0x02>;
+				clocks = <0x18 0x28 0x18 0x2c 0x18 0x29>;
+				clock-names = "emmc", "emmc_ip", "cr";
+				resets = <0x17 0x0b>;
+				reset-names = "emmc";
+				status = "okay";
+				pddrive_nf_s0 = <0x01 0x77 0x77 0x77 0x33>;
+				pddrive_nf_s2 = <0x01 0xbb 0xbb 0xbb 0x33>;
+				phase_tuning = <0x00 0x00>;
+			};
+
+			pinctrl@12600 {
+				compatible = "realtek,rtd1295-cr-pinctrl";
+				reg = <0x12600 0x100>;
+				phandle = <0x21>;
+
+				pcie1-clk-pins {
+					function = "pcie";
+					pins = "pcie_clkreq_0";
+					phandle = <0x28>;
+				};
+
+				pcie2-clk-pins {
+					function = "pcie";
+					pins = "pcie_clkreq_1";
+					phandle = <0x2c>;
+				};
+
+				sdmmc-pins {
+					function = "sd_card";
+					groups = "mmc_cmd", "mmc_data_0", "mmc_data_1", "mmc_data_2", "mmc_data_3";
+					phandle = <0x11>;
+				};
+
+				sdmmc-down-pins {
+					pins = "mmc_cmd", "mmc_data_0", "mmc_data_1", "mmc_data_2", "mmc_data_3";
+					bias-pull-down;
+					phandle = <0x12>;
+				};
+
+				sdmmc-up-pins {
+					pins = "mmc_cmd", "mmc_data_0", "mmc_data_1", "mmc_data_2", "mmc_data_3";
+					bias-pull-up;
+					phandle = <0x16>;
+				};
+
+				sdmmc-clk-pin {
+					pins = "mmc_clk";
+					function = "sd_card";
+					bias-pull-down;
+					phandle = <0x13>;
+				};
+
+				sdmmc-cd-pin {
+					function = "sd_card";
+					groups = "mmc_cd";
+					bias-pull-up;
+					drive-strength = <0x04>;
+					phandle = <0x14>;
+				};
+
+				sdmmc-wp-pin {
+					function = "sd_card";
+					groups = "mmc_wp";
+					bias-pull-up;
+					drive-strength = <0x04>;
+					phandle = <0x15>;
+				};
+
+				sdio-pins {
+					function = "sdio_0";
+					groups = "sdio_cmd", "sdio_clk", "sdio_data_0", "sdio_data_1", "sdio_data_2", "sdio_data_3";
+					phandle = <0x1a>;
+				};
+			};
+
+			/*usb@13200 {
+				reg = <0x13200 0x200>;
+			};
+
+			usb@13c00 {
+				reg = <0x13c00 0x200>;
+			};
+
+			usb@13e00 {
+				reg = <0x13e00 0x200>;
+			};*/
+
+			efuse@17000 {
+				compatible = "realtek,rtd1195-efuse";
+				reg = <0x17000 0x400>;
+				read-only;
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+
+				package-id@1d8 {
+					reg = <0x1d8 0x01>;
+					bits = <0x00 0x02>;
+					phandle = <0x1e>;
+				};
+			};
+
+			syscon@1a000 {
+				compatible = "syscon", "simple-mfd";
+				reg = <0x1a000 0x1000>;
+				reg-io-width = <0x04>;
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+				ranges = <0x00 0x1a000 0x1000>;
+				phandle = <0x10>;
+
+				hwspinlock@0 {
+					compatible = "realtek,rtd1195-sb2-sem";
+					reg = <0x00 0x04>;
+					#hwlock-cells = <0x00>;
+				};
+
+				bridge@0 {
+					compatible = "realtek,rtd1295-sb2";
+					reg = <0x00 0x100>;
+					interrupts = <0x00 0x24 0x04>;
+				};
+
+				rpc@104 {
+					compatible = "realtek,rtd1295-rpc";
+					reg = <0x104 0x0c>;
+					memory-region = <0x1b 0x1c>;
+					interrupts = <0x00 0x21 0x04>;
+				};
+
+				chip-info@200 {
+					compatible = "realtek,rtd1195-chip";
+					reg = <0x200 0x08>;
+					iso-syscon = <0x1d>;
+					nvmem-cells = <0x1e>;
+					nvmem-cell-names = "efuse_package_id";
+				};
+
+				hwspinlock@620 {
+					compatible = "realtek,rtd1195-sb2-sem";
+					reg = <0x620 0x20>;
+					#hwlock-cells = <0x01>;
+				};
+
+				pinctrl@900 {
+					compatible = "realtek,rtd1295-sb2-pinctrl";
+					reg = <0x900 0x100>;
+					phandle = <0x1f>;
+
+					i2c2-pins {
+						function = "i2c2";
+						groups = "tp1_sync", "tp1_clk";
+						phandle = <0x24>;
+					};
+
+					i2c3-pins {
+						function = "i2c3";
+						groups = "tp1_data", "tp1_valid";
+						phandle = <0x25>;
+					};
+
+					i2c4-pins {
+						function = "i2c4";
+						groups = "i2c_scl_4", "i2c_sda_4";
+						phandle = <0x26>;
+					};
+
+					i2c5-pins {
+						function = "i2c5";
+						groups = "i2c_scl_5", "i2c_sda_5";
+						phandle = <0x27>;
+					};
+
+					rgmii0_pins: rgmii0-pins {
+						function = "rgmii";
+						groups = "rgmii0_txc", "rgmii0_tx_ctl", "rgmii0_txd_0", "rgmii0_txd_1", "rgmii0_txd_2", "rgmii0_txd_3", "rgmii0_rxc", "rgmii0_rx_ctl", "rgmii0_rxd_0", "rgmii0_rxd_1", "rgmii0_rxd_2", "rgmii0_rxd_3", "rgmii0_mdio", "rgmii0_mdc";
+					};
+				};
+			};
+
+			syscon@1b000 {
+				compatible = "syscon", "simple-mfd";
+				reg = <0x1b000 0x1000>;
+				reg-io-width = <0x04>;
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+				ranges = <0x00 0x1b000 0x1000>;
+
+				interrupt-controller@0 {
+					compatible = "realtek,rtd1295-misc-irq-mux";
+					reg = <0x00 0x100>;
+					interrupts = <0x00 0x28 0x04>;
+					interrupt-controller;
+					#interrupt-cells = <0x01>;
+					phandle = <0x22>;
+				};
+
+				gpio@100 {
+					compatible = "realtek,rtd1295-misc-gpio";
+					reg = <0x100 0x100>;
+					gpio-controller;
+					gpio-ranges = <0x1f 0x00 0x00 0x36 0x20 0x36 0x00 0x0a 0x21 0x40 0x00 0x25>;
+					#gpio-cells = <0x02>;
+					interrupt-parent = <0x22>;
+					interrupts = <0x13 0x14>;
+					interrupt-controller;
+					#interrupt-cells = <0x01>;
+					phandle = <0x19>;
+				};
+
+				serial@200 {
+					compatible = "snps,dw-apb-uart";
+					reg = <0x200 0x100>;
+					reg-shift = <0x02>;
+					reg-io-width = <0x04>;
+					pinctrl-names = "default";
+					pinctrl-0 = <0x23>;
+					clocks = <0x18 0x4c>;
+					resets = <0x17 0x1c>;
+					interrupt-parent = <0x22>;
+					interrupts = <0x03>;
+					status = "okay";
+				};
+
+				serial@400 {
+					compatible = "snps,dw-apb-uart";
+					reg = <0x400 0x100>;
+					reg-shift = <0x02>;
+					reg-io-width = <0x04>;
+					clocks = <0x18 0x4b>;
+					resets = <0x17 0x1b>;
+					interrupt-parent = <0x22>;
+					interrupts = <0x08>;
+					status = "disabled";
+				};
+
+				rtc@600 {
+					compatible = "realtek,rtd1295-rtc";
+					reg = <0x600 0x100>;
+					clocks = <0x18 0x3a>;
+				};
+
+				i2c@700 {
+					compatible = "snps,designware-i2c";
+					reg = <0x700 0x100>;
+					pinctrl-names = "default";
+					pinctrl-0 = <0x24>;
+					clocks = <0x18 0x3f>;
+					interrupt-parent = <0x22>;
+					interrupts = <0x1a>;
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					status = "disabled";
+				};
+
+				i2c@900 {
+					compatible = "snps,designware-i2c";
+					reg = <0x900 0x100>;
+					pinctrl-names = "default";
+					pinctrl-0 = <0x25>;
+					clocks = <0x18 0x3e>;
+					interrupt-parent = <0x22>;
+					interrupts = <0x17>;
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					status = "disabled";
+				};
+
+				i2c@a00 {
+					compatible = "snps,designware-i2c";
+					reg = <0xa00 0x100>;
+					pinctrl-names = "default";
+					pinctrl-0 = <0x26>;
+					clocks = <0x18 0x3d>;
+					interrupt-parent = <0x22>;
+					interrupts = <0x0f>;
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					status = "disabled";
+				};
+
+				i2c@b00 {
+					compatible = "snps,designware-i2c";
+					reg = <0xb00 0x100>;
+					pinctrl-names = "default";
+					pinctrl-0 = <0x27>;
+					clocks = <0x18 0x31>;
+					interrupt-parent = <0x22>;
+					interrupts = <0x0e>;
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					status = "okay";
+					clock-frequency = <0x61a80>;
+
+					eeprom@52 {
+						compatible = "atmel,24c32";
+						reg = <0x52>;
+						pagesize = <0x20>;
+						status = "disabled";
+					};
+				};
+
+				fan@c00 {
+					compatible = "realtek,rtd1295-fan";
+					reg = <0xc00 0x14>;
+					interrupt-parent = <0x22>;
+					interrupts = <0x1d>;
+					status = "disabled";
+				};
+
+				spi@d00 {
+					compatible = "realtek,rtd1295-gspi";
+					reg = <0xd00 0x32>;
+					status = "disabled";
+				};
+			};
+
+			syscon@1c000 {
+				compatible = "realtek,rtd1295-sb1";
+				reg = <0x1c000 0x18>;
+			};
+
+			syscon@1c200 {
+				compatible = "realtek,rtd1295-sb3";
+				reg = <0x1c200 0x18>;
+			};
+
+			syscon@1c400 {
+				compatible = "realtek,rtd1295-sb0";
+				reg = <0x1c400 0x10>;
+			};
+
+			syscon@1c600 {
+				compatible = "realtek,rtd1295-sb4", "syscon";
+				reg = <0x1c600 0x18>;
+				phandle = <0x29>;
+			};
+
+			syscon@1d000 {
+				compatible = "syscon", "simple-mfd";
+				reg = <0x1d000 0x2000>;
+				reg-io-width = <0x04>;
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+				ranges = <0x00 0x1d000 0x2000>;
+
+				scpu@0 {
+					compatible = "realtek,rtd1295-scpu-wrapper";
+					reg = <0x00 0x500>;
+					interrupts = <0x00 0x2e 0x04>;
+				};
+			};
+
+			usb@20000 {
+                compatible = "synopsys,dwc3";
+                reg = <0x20000 0x10000>;
+            };
+
+            usb@29000 {
+                compatible = "synopsys,dwc3";
+                reg = <0x29000 0x10000>;
+            };
+
+			jpeg@3e000 {
+				compatible = "realtek,rtd1295-jpeg";
+				reg = <0x3e000 0x1000>;
+				interrupts = <0x00 0x34 0x04>;
+			};
+
+			ve1@40000 {
+				compatible = "realtek,rtd1295-ve1";
+				reg = <0x40000 0x8000>;
+				interrupts = <0x00 0x35 0x04 0x00 0x36 0x04>;
+			};
+
+			ve3@48000 {
+				compatible = "realtek,rtd1295-ve3";
+				reg = <0x48000 0x4000>;
+				interrupts = <0x00 0x37 0x04>;
+			};
+
+			pinctrl@4d000 {
+				compatible = "realtek,rtd1295-disp-pinctrl";
+				reg = <0x4d000 0x100>;
+				phandle = <0x20>;
+			};
+
+			pci@4e000 {
+				device_type = "pci";
+				compatible = "realtek,rtd1295-pcie-1.1";
+				reg = <0x4e000 0x1000 0x4f000 0x1000 0xc0000000 0x1000000>;
+				pinctrl-names = "default";
+				pinctrl-0 = <0x28>;
+				sb4-syscon = <0x29>;
+				clocks = <0x18 0x11>;
+				resets = <0x17 0x08 0x17 0x0d 0x17 0x0e 0x17 0x06 0x17 0x0f 0x17 0x07 0x2a 0x0d>;
+				reset-names = "pcie", "pcie_core", "pcie_power", "pcie_stitch", "pcie_nonstitch", "pcie_phy", "pcie_phy_mdio";
+				reset-gpios = <0x19 0x10 0x01>;
+				interrupts = <0x00 0x3d 0x04>;
+				#interrupt-cells = <0x01>;
+				interrupt-map-mask = <0x00 0x00 0x00 0x07>;
+				interrupt-map = <0x00 0x00 0x00 0x01 0x2b 0x00 0x00 0x00 0x00 0x02 0x2b 0x01 0x00 0x00 0x00 0x03 0x2b 0x02 0x00 0x00 0x00 0x04 0x2b 0x03>;
+				bus-range = <0x00 0xff>;
+				num-lanes = <0x01>;
+				max-link-speed = <0x01>;
+				linux,pci-domain = <0x00>;
+				#address-cells = <0x03>;
+				#size-cells = <0x02>;
+				ranges = <0x2000000 0x00 0xc0000000 0xc0000000 0x00 0x1000 0x1000000 0x00 0x30000 0x10030000 0x00 0x10000>;
+				status = "okay";
+
+				interrupt-controller {
+					interrupt-controller;
+					#interrupt-cells = <0x01>;
+					phandle = <0x2b>;
+				};
+			};
+
+			usb@1e0000 {
+				reg = <0x1e0000 0x10000>;
+			};
+
+			/*usb@1f0000 {
+                compatible = "synopsys,dwc3";
+                reg = <0x1f0000 0x10000>;
+            };*/
+
+			pci@3b000 {
+				device_type = "pci";
+				compatible = "realtek,rtd1295-pcie-2.0";
+				reg = <0x3b000 0x1000 0x3c000 0x1000 0xc1000000 0x1000000>;
+				pinctrl-names = "default";
+				pinctrl-0 = <0x2c>;
+				sb4-syscon = <0x29>;
+				clocks = <0x18 0x35>;
+				resets = <0x17 0x11 0x17 0x14 0x17 0x15 0x17 0x13 0x17 0x16 0x17 0x10 0x2a 0x0e>;
+				reset-names = "pcie", "pcie_core", "pcie_power", "pcie_stitch", "pcie_nonstitch", "pcie_phy", "pcie_phy_mdio";
+				reset-gpios = <0x19 0x13 0x01>;
+				interrupts = <0x00 0x3e 0x04>;
+				#interrupt-cells = <0x01>;
+				interrupt-map-mask = <0x00 0x00 0x00 0x07>;
+				interrupt-map = <0x00 0x00 0x00 0x01 0x2d 0x00 0x00 0x00 0x00 0x02 0x2d 0x01 0x00 0x00 0x00 0x03 0x2d 0x02 0x00 0x00 0x00 0x04 0x2d 0x03>;
+				bus-range = <0x01 0xff>;
+				num-lanes = <0x01>;
+				max-link-speed = <0x02>;
+				linux,pci-domain = <0x01>;
+				#address-cells = <0x03>;
+				#size-cells = <0x02>;
+				ranges = <0x2000000 0x00 0xc1000000 0xc1000000 0x00 0x1000 0x1000000 0x00 0x40000 0x10040000 0x00 0x10000>;
+				status = "okay";
+
+				interrupt-controller {
+					interrupt-controller;
+					#interrupt-cells = <0x01>;
+					phandle = <0x2d>;
+				};
+			};
+
+			sata@3f000 {
+				compatible = "realtek,rtd1295-ahci";
+				reg = <0x3f000 0x1000 0x1a900 0x100>;
+				clocks = <0x18 0x12 0x18 0x17>;
+				interrupts = <0x00 0x1c 0x04>;
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+				status = "okay";
+
+				sata-port@0 {
+					reg = <0x00>;
+					resets = <0x2e 0x05 0x2e 0x0b 0x2e 0x07 0x2e 0x0a>;
+					target-supply = <0x2f>;
+				};
+
+				sata-port@1 {
+					reg = <0x01>;
+					resets = <0x2a 0x0a 0x2a 0x08 0x2a 0x09 0x2a 0x07>;
+					status = "okay";
+					target-supply = <0x30>;
+				};
+			};
+			
+			/* Disabled because &misc_irq_mux can not be found. Tina G 17.03.2026 */
+			/*lsadc: adc@12800 {
+				compatible = "realtek,rtd1295-lsadc";
+				reg = <0x12800 0x200>;
+				interrupt-parent = <&misc_irq_mux>;
+				interrupts = <21>, <22>;
+				status = "disabled";
+			};*/
+
+			usb@13200 {
+				compatible = "realtek,rtd1295-dwc3";
+				reg = <0x13200 0x200>;
+				#address-cells = <1>;
+				#size-cells = <1>;
+				ranges;
+
+				usb@20000 {
+					compatible = "snps,dwc3";
+					reg = <0x20000 0x9000>;
+					interrupts = <GIC_SPI 21 IRQ_TYPE_LEVEL_HIGH>;
+				};
+			};
+
+			gmac: ethernet@16000 {
+				compatible = "realtek,r8168";
+				pinctrl-names = "default";
+				pinctrl-0 = <&rgmii0_pins>, <&etn_led_pins>;
+				reg = <0x16000 0x1000>, <0x705c 0x8>, <0x7fc0 0x4>;
+				/*CLK_EN_ETN_250M = 11 CLK_EN_ETN_SYS=12*/
+				clocks = <&iso_clkc 12>, <&iso_clkc 11>; 
+				clock-names = "sys", "250m";
+				resets = <&iso_reset RTD1295_ISO_RSTN_GMAC>, <&iso_reset RTD1295_ISO_RSTN_GPHY>;
+				interrupts = <GIC_SPI 22 IRQ_TYPE_LEVEL_HIGH>;
+				status = "disabled";
+			};
+
+		};
+
+		interrupt-controller@ff011000 {
+			compatible = "arm,gic-400";
+			reg = <0xff011000 0x1000 0xff012000 0x2000 0xff014000 0x2000 0xff016000 0x2000>;
+			interrupts = <0x01 0x09 0xf08>;
+			interrupt-controller;
+			#interrupt-cells = <0x03>;
+			phandle = <0x01>;
+		};
+	};
+
+	cpus {
+		#address-cells = <0x02>;
+		#size-cells = <0x00>;
+
+		cpu@0 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a53";
+			reg = <0x00 0x00>;
+			enable-method = "spin-table";
+			cpu-release-addr = <0x00 0x9801aa44>;
+			next-level-cache = <0x31>;
+			phandle = <0x02>;
+		};
+
+		cpu@1 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a53";
+			reg = <0x00 0x01>;
+			enable-method = "spin-table";
+			cpu-release-addr = <0x00 0x9801aa44>;
+			next-level-cache = <0x31>;
+			phandle = <0x03>;
+		};
+
+		cpu@2 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a53";
+			reg = <0x00 0x02>;
+			enable-method = "spin-table";
+			cpu-release-addr = <0x00 0x9801aa44>;
+			next-level-cache = <0x31>;
+			phandle = <0x04>;
+		};
+
+		cpu@3 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a53";
+			reg = <0x00 0x03>;
+			enable-method = "spin-table";
+			cpu-release-addr = <0x00 0x9801aa44>;
+			next-level-cache = <0x31>;
+			phandle = <0x05>;
+		};
+
+		l2-cache {
+			compatible = "cache";
+			phandle = <0x31>;
+		};
+	};
+
+	timer {
+		compatible = "arm,armv8-timer";
+		interrupts = <0x01 0x0d 0xf08 0x01 0x0e 0xf08 0x01 0x0b 0xf08 0x01 0x0a 0xf08>;
+	};
+
+	memory@1f000 {
+		device_type = "memory";
+		reg = <0x1f000 0x7ffe1000>;
+	};
+
+	aliases {
+		serial0 = "/soc/bus@98000000/syscon@7000/serial@800";
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+		bootargs = "earlycon=uart8250,mmio32,0x98007800 console=ttyS0,115200 loglevel=4";
+	};
+
+	usb2-regulator {
+		compatible = "regulator-fixed";
+		regulator-name = "USB2-PWR";
+		regulator-min-microvolt = <0x4c4b40>;
+		regulator-max-microvolt = <0x4c4b40>;
+		gpios = <0x19 0x12 0x00>;
+		enable-active-high;
+	};
+
+	usb3-regulator {
+		compatible = "regulator-fixed";
+		regulator-name = "USB3-PWR";
+		regulator-min-microvolt = <0x4c4b40>;
+		regulator-max-microvolt = <0x4c4b40>;
+		gpios = <0x19 0x14 0x00>;
+		enable-active-high;
+	};
+
+	sata0-regulator {
+		compatible = "regulator-fixed";
+		regulator-name = "SATA0";
+		regulator-min-microvolt = <0x4c4b40>;
+		regulator-max-microvolt = <0x4c4b40>;
+		gpios = <0x19 0x38 0x00>;
+		enable-active-high;
+		phandle = <0x2f>;
+	};
+
+	sata1-regulator {
+		compatible = "regulator-fixed";
+		regulator-name = "SATA1";
+		regulator-min-microvolt = <0x4c4b40>;
+		regulator-max-microvolt = <0x4c4b40>;
+		gpios = <0x06 0x0f 0x00>;
+		enable-active-high;
+		phandle = <0x30>;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		led-red {
+			label = "bpi-w2:red:power";
+			gpios = <0x06 0x1b 0x01>;
+			default-state = "on";
+		};
+
+		led-green {
+			label = "bpi-w2:green:status";
+			gpios = <0x19 0x61 0x01>;
+			default-state = "on";
+			linux,default-trigger = "heartbeat";
+		};
+
+		led-blue {
+			label = "bpi-w2:blue:activity";
+			gpios = <0x19 0x62 0x01>;
+			default-state = "on";
+		};
+	};
+
+	gpio-keys {
+		compatible = "gpio-keys";
+
+		power-button {
+			label = "Power Button";
+			gpios = <0x06 0x1e 0x01>;
+			linux,code = <0x74>;
+			wakeup-source;
+		};
+	};
+};
